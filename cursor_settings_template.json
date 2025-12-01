@@ -1,0 +1,82 @@
+{
+  // Cursor IDE 网络优化配置
+  // 使用方法：将这些设置合并到您的 Cursor IDE settings.json 文件中
+  // 配置文件位置：
+  //   macOS: ~/Library/Application Support/Cursor/User/settings.json
+  //   Linux: ~/.config/Cursor/User/settings.json
+  //   Windows: %APPDATA%\Cursor\User\settings.json
+  
+  // ==========================================
+  // 网络超时和重试设置
+  // ==========================================
+  
+  // API 请求超时时间（毫秒）- 增加到 30 秒以应对不稳定网络
+  "cursor.network.timeout": 30000,
+  
+  // 连接超时时间（毫秒）
+  "cursor.network.connectionTimeout": 15000,
+  
+  // 重试次数 - 增加到 5 次以提高成功率
+  "cursor.network.retryCount": 5,
+  
+  // 重试延迟（毫秒）- 每次重试前等待 2 秒
+  "cursor.network.retryDelay": 2000,
+  
+  // ==========================================
+  // 连接优化设置
+  // ==========================================
+  
+  // 保持连接活跃
+  "cursor.network.keepAlive": true,
+  
+  // 连接池大小
+  "cursor.network.poolSize": 5,
+  
+  // 最大重定向次数
+  "cursor.network.maxRedirects": 5,
+  
+  // ==========================================
+  // AI 功能优化（减少请求频率）
+  // ==========================================
+  
+  // 关闭自动补全以减少网络请求
+  "cursor.ai.autoComplete": false,
+  
+  // 使用手动触发模式
+  "cursor.ai.manualTrigger": true,
+  
+  // 防抖延迟（毫秒）- 避免频繁触发
+  "cursor.ai.debounceDelay": 500,
+  
+  // 最大并发请求数 - 限制为 2 个以减少网络压力
+  "cursor.performance.maxConcurrentRequests": 2,
+  
+  // 请求队列大小
+  "cursor.performance.requestQueueSize": 10,
+  
+  // ==========================================
+  // 日志和调试设置
+  // ==========================================
+  
+  // 日志级别: "error", "warn", "info", "debug"
+  "cursor.logLevel": "info",
+  
+  // 启用网络请求日志（调试时使用）
+  "cursor.network.logRequests": false,
+  
+  // ==========================================
+  // 其他可能有效的设置（取决于 Cursor 版本）
+  // ==========================================
+  
+  // HTTP 客户端设置
+  "cursor.http.followRedirects": true,
+  "cursor.http.validateSSL": true,
+  
+  // WebSocket 设置（如果使用）
+  "cursor.websocket.reconnectDelay": 2000,
+  "cursor.websocket.maxReconnectAttempts": 5,
+  
+  // 缓存设置
+  "cursor.cache.enabled": true,
+  "cursor.cache.ttl": 3600000
+}
