@@ -20,12 +20,25 @@ Cursor IDE 报错："Connection failed. If the problem persists, please check yo
 
 ## 问题分析
 
-**Cursor IDE 的 Composer 功能（AI 代码助手）很可能使用了以下地址之一：**
-1. `composer.cursor.com` - 最可能的候选
-2. `composer-api.cursor.com` - 备选
-3. `api.cursor.sh` - 备选
+根据您提供的测试结果，问题不是完全无法连接，而是**连接不稳定**：
 
-这些域名在当前网络环境下无法解析，导致连接失败。
+### 连接不稳定的表现
+- `https://api.cursor.com` 有时成功，有时失败
+- 失败时出现 "Connection reset by peer" 错误
+- 失败时超时约 5 秒
+
+### 可能的原因
+1. **VPN 连接不稳定** - VPN 服务器质量差或节点不稳定
+2. **网络质量差** - 高延迟、丢包率高
+3. **防火墙间歇性阻断** - 某些连接被阻断，某些通过
+4. **DNS 解析不稳定** - DNS 服务器响应不一致
+5. **TLS/SSL 握手失败** - SSL 连接建立过程中被中断
+
+**Cursor IDE 的 Composer 功能（AI 代码助手）很可能使用了以下地址之一：**
+1. `composer.cursor.com` - 最可能的候选（DNS 解析失败）
+2. `composer-api.cursor.com` - 备选（DNS 解析失败）
+3. `api.cursor.sh` - 备选（DNS 解析失败）
+4. `api.cursor.com` - 主要 API（连接不稳定）
 
 ## 解决方案
 
@@ -54,15 +67,32 @@ Cursor IDE 报错："Connection failed. If the problem persists, please check yo
    # 注意：这可能需要 root 权限
    ```
 
-### 方案 2：手动测试连接
+### 方案 2：手动测试连接稳定性
 
-我已经创建了一个诊断脚本，您可以随时运行：
+我已经创建了两个诊断脚本：
 
+**1. 完整诊断脚本：**
 ```bash
 /workspace/test_cursor_connection.sh
 ```
-
 这个脚本会测试所有可能的 Cursor 连接地址，并显示哪些可以访问，哪些无法访问。
+
+**2. 快速稳定性测试脚本（推荐）：**
+```bash
+/workspace/test_stability.sh
+```
+这个脚本专门测试 `api.cursor.com` 的连接稳定性，会进行多次测试并统计成功率。
+
+**手动测试命令：**
+```bash
+# 测试 10 次，查看稳定性
+for i in {1..10}; do 
+  echo "测试 $i:"
+  time curl -s -o /dev/null -w "HTTP %{http_code}, 耗时 %{time_total}s\n" \
+    --max-time 10 https://api.cursor.com/
+  sleep 0.5
+done
+```
 
 ### 方案 3：检查防火墙和代理设置
 
@@ -136,11 +166,63 @@ nslookup composer.cursor.com
 dig composer.cursor.com
 ```
 
+## 针对连接不稳定的解决方案
+
+### 1. 更换 VPN 节点或服务器
+- 尝试不同的 VPN 服务器节点
+- 选择延迟更低、更稳定的节点
+- 如果使用 Shadowsocks/V2Ray，尝试更换服务器
+
+### 2. 优化网络设置
+```bash
+# 测试网络延迟和丢包
+ping -c 20 api.cursor.com
+
+# 追踪路由
+traceroute api.cursor.com
+# 或
+mtr api.cursor.com
+```
+
+### 3. 更换 DNS 服务器
+```bash
+# 临时使用 Google DNS
+sudo sh -c 'echo "nameserver 8.8.8.8" > /etc/resolv.conf'
+sudo sh -c 'echo "nameserver 8.8.4.4" >> /etc/resolv.conf'
+
+# 或使用 Cloudflare DNS
+sudo sh -c 'echo "nameserver 1.1.1.1" > /etc/resolv.conf'
+sudo sh -c 'echo "nameserver 1.0.0.1" >> /etc/resolv.conf'
+```
+
+### 4. 增加连接超时和重试
+如果 Cursor IDE 有相关设置，可以：
+- 增加连接超时时间
+- 启用自动重试
+- 使用持久连接（keep-alive）
+
+### 5. 检查代理设置
+如果使用代理，确保：
+- 代理服务器稳定
+- 代理支持 HTTPS 连接
+- 代理没有间歇性阻断
+
 ## 总结
 
-**最可能的原因：** Cursor IDE 的 Composer 功能尝试连接到 `composer.cursor.com` 或类似的域名，但这些域名在您的网络环境下无法解析（DNS 解析失败）。
+**问题类型：** 连接不稳定（间歇性失败），而非完全无法连接
+
+**主要表现：**
+- `api.cursor.com` 有时成功，有时失败
+- 失败时出现 "Connection reset by peer" 或超时
+
+**最可能的原因：**
+1. VPN 连接不稳定或质量差
+2. 网络延迟高、丢包率高
+3. 防火墙间歇性阻断
 
 **建议操作：**
-1. 运行诊断脚本确认问题地址
-2. 检查 VPN 配置，确保 Cursor 相关域名都通过 VPN
-3. 如果问题持续，联系 Cursor 支持团队，询问 Composer 功能使用的具体 API 地址
+1. 运行稳定性测试脚本确认问题严重程度
+2. 尝试更换 VPN 节点或服务器
+3. 检查网络质量（ping、traceroute）
+4. 尝试更换 DNS 服务器
+5. 如果问题持续，联系 Cursor 支持团队
